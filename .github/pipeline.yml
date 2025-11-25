@@ -1,0 +1,50 @@
+name: Python CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - qa
+      - feature/**
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Static checks
+        run: |
+          python -m compileall src
+
+      - name: Run tests
+        run: |
+          if [ -d tests ]; then
+            pytest -q tests
+          else
+            echo "No hay tests definidos, omitiendo."
+          fi
+
+      - name: Build placeholder
+        run: |
+          echo "Build o empaquetado se configurará según el entorno de despliegue"
+
+      - name: Deploy placeholder
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "Agregar comandos de despliegue (por ejemplo Netlify, Heroku, etc.)"

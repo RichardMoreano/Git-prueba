@@ -1,15 +1,8 @@
-
-# Proyecto Semestral: Sistema de Órdenes de Compra y Facturación (Entrega 1)
+# Proyecto Semestral: Sistema de Órdenes de Compra, Facturación y Envíos
 
 ## Descripción del Proyecto
 
-Este proyecto implementa la Base Funcional de un sistema de gestión para una empresa que administra órdenes de compra, facturación y envío.
-
-Esta Entrega 1 (Sprint 1) se centra en la persistencia de datos y el control de acceso, cumpliendo con los siguientes módulos principales:
-
-- **Módulo de Login (RF2)**: Control de acceso seguro al sistema.
-- **Módulo de Órdenes de Compra (RF1)**: Registro y almacenamiento de nuevas órdenes.
-- **Menú Principal (RF3)**: Navegación entre las secciones del sistema.
+Sistema de consola en Python que cubre el flujo completo de órdenes de compra: login seguro, registro de órdenes (RF1–RF3), emisión de facturas con cálculo de IVA (RF4), despacho de productos (RF5) e integración CI/CD mediante GitHub Actions (RF6). Toda la información se almacena en SQLite para facilitar la persistencia.
 
 ## Integrantes del Grupo
 
@@ -21,10 +14,10 @@ Esta Entrega 1 (Sprint 1) se centra en la persistencia de datos y el control de 
 ```
 Proyecto_Semestral/
 ├── README.md
-├── .gitignore
+├── .github/workflows/pipeline.yml   # Pipeline CI/CD (RF6)
 ├── database/
-│   └── proyecto.db          # Base de datos SQLite (se crea automáticamente)
-├── evidencias/              # Capturas de pantalla del proceso de desarrollo
+│   └── proyecto.db     # Base de datos SQLite (se crea automáticamente)
+├── evidencias/             # Capturas de pantalla del proceso de desarrollo
 │   ├── branches.jpeg
 │   ├── commits 1.png
 │   ├── commit 2.jpeg
@@ -35,51 +28,37 @@ Proyecto_Semestral/
 │   ├── pr dev.jpeg
 │   ├── pr qa.jpeg
 │   └── prs abiertos.png
-└── src/                     # Código fuente del proyecto
-    ├── app.py              # Punto de entrada principal
-    ├── login.py            # Módulo de autenticación
-    ├── menu.py             # Menú principal del sistema
-    └── orden_compra.py     # Gestión de órdenes de compra
+└── src/
+    ├── app.py                      # Punto de entrada
+    ├── login.py                    # Módulo de autenticación (RF2)
+    ├── menu.py                     # Menú principal (RF3)
+    ├── orden_compra.py             # Gestión de órdenes (RF1)
+    ├── factura.py                  # Emisión de facturas (RF4)
+    └── envio.py                    # Registro de envíos (RF5)
 ```
 
 ## Funcionalidades Implementadas
 
-### 1. Sistema de Autenticación
-- Login seguro con usuario y contraseña
-- Contraseñas encriptadas usando SHA-256
-- Usuario por defecto: `admin` / `admin123`
-- Máximo 3 intentos de login
-- Entrada de contraseña oculta en terminal
+- **Login (RF2):** Validación de credenciales contra tabla `usuarios` con contraseñas hasheadas.
+- **Órdenes de compra (RF1):** Crear, listar y ver detalle de órdenes con múltiples productos. Estados: `OC_CREADA`, `FACTURADA`, `DESPACHADA`.
+- **Menú principal (RF3):** Navegación a todas las operaciones desde consola.
+- **Facturación (RF4):** Emisión de factura por orden, cálculo automático de IVA 19% y total, y cambio de estado de la orden a `FACTURADA`.
+- **Envíos (RF5):** Registro de despacho asociado a una factura, anotando detalle del envío y cambiando estados de factura (`PENDIENTE` → `DESPACHADO`) y orden (`DESPACHADA`).
+- **CI/CD (RF6):** Workflow `pipeline.yml` que ejecuta checkout, prepara Python 3.11, instala dependencias, realiza chequeo estático, corre pruebas y deja pasos de build/deploy configurables.
 
-### 2. Gestión de Órdenes de Compra
-- **Crear nueva orden**: Registro completo con datos del cliente y productos
-- **Listar órdenes**: Vista de todas las órdenes con información resumida
-- **Ver detalle**: Información completa de una orden específica
-- Estados de orden: `OC_CREADA`, `FACTURADA`, `DESPACHADA`
 
-### 3. Base de Datos
-- SQLite con creación automática de tablas
-- Tabla `usuarios`: Gestión de credenciales
-- Tabla `ordenes_compra`: Almacenamiento de órdenes con productos en formato JSON
+## Base de Datos
+Tablas creadas automáticamente en `database/proyecto.db` al iniciar la aplicación:
+- `usuarios(id, username, password_hash)`
+- `ordenes_compra(id, numero, cliente, direccion, telefono, comuna, region, items_json, total, estado)`
+- `facturas(id, orden_id, fecha_emision, monto_neto, monto_iva, monto_total, estado_envio)`
+- `envios(id, factura_id, fecha_envio, detalle_envio, estado)`
 
-## Requisitos Técnicos
-
-### Lenguaje y Base de Datos
-- **Lenguaje**: Python 3.6+
-- **Base de Datos**: SQLite (incluido en Python estándar)
-
-### Librerías Utilizadas (Python estándar)
-- `sqlite3`: Conexión y manipulación de la base de datos
-- `hashlib`: Encriptación segura de contraseñas (SHA-256)
-- `getpass`: Entrada de contraseña sin mostrarla en terminal
-- `json`: Serialización de productos en la base de datos
-- `pathlib`: Manejo robusto de rutas de archivos
 
 ## Instalación y Ejecución
 
-### Prerrequisitos
-- Python 3.6 o superior instalado en el sistema
-- Terminal/CMD/PowerShell
+1. **Requisitos:** Python 3.11+, terminal.
+2. **Clonar y ejecutar:**
 
 ### Pasos para ejecutar
 
@@ -103,36 +82,24 @@ Proyecto_Semestral/
 - **Usuario**: `admin`
 - **Contraseña**: `admin123`
 
-## Uso del Sistema
+### Flujo básico
+1. Iniciar sesión.
+2. Crear una orden (opción 2 del menú) ingresando productos y precios.
+3. Emitir factura (opción 4) indicando el ID de la orden; se calcula IVA y total.
+4. Registrar envío (opción 6) seleccionando la factura generada y añadiendo detalle de despacho.
+5. Usar las opciones 1, 3, 5 y 7 para consultar órdenes, detalles, facturas y envíos.
 
-1. **Inicio de sesión**: Ingresa las credenciales por defecto
-2. **Menú principal**: Selecciona entre las opciones disponibles:
-   - `1`: Listar todas las órdenes de compra
-   - `2`: Crear una nueva orden de compra
-   - `3`: Ver detalle de una orden específica
-   - `4`: Volver al menú principal
-   - `5`: Cerrar sesión
-
-### Ejemplo de uso - Crear orden de compra:
-```
-=== Nueva Orden de Compra ===
-Número de OC: OC-001
-Cliente: Empresa ABC
-Dirección: Av. Providencia 123
-Teléfono: +56912345678
-Comuna: Providencia
-Región: Metropolitana
-Producto (ENTER para terminar): Laptop
-Precio: 800000
-Producto (ENTER para terminar): Mouse
-Precio: 25000
-Producto (ENTER para terminar): [ENTER]
-✅ Orden registrada correctamente.
-```
+## CI/CD con GitHub Actions
+El archivo `.github/workflows/pipeline.yml` ejecuta automáticamente en ramas `main`, `dev`, `qa` y `feature/**`:
+1. **Checkout** del repositorio.
+2. **Python 3.11** configurado.
+3. **Instalación de dependencias** desde `requirements.txt` si existe.
+4. **Chequeo estático** con `python -m compileall src`.
+5. **Pruebas** con `pytest` cuando hay carpeta `tests/`.
+6. Pasos de **build** y **deploy** listos para personalizar según el entorno (Heroku, Netlify, etc.).
 
 ## Notas Técnicas
 
-- La base de datos se crea automáticamente en la primera ejecución
-- Los archivos se organizan usando rutas relativas robustas
-- Las contraseñas se almacenan hasheadas, nunca en texto plano
-- El sistema maneja errores de entrada y validaciones básicas
+- Uso de rutas con `pathlib` para portabilidad.
+- Persistencia en SQLite sin dependencias externas.
+- Los import nunca están dentro de bloques `try/except` para mantener claridad de errores.
