@@ -100,7 +100,6 @@ def main():
     # Paso 4: abre el menú principal del sistema
     Menu(usuario, DB_PATH)
 
-
-# Esto se ejecuta solo si corremos este archivo directamente
 if __name__ == "__main__":
+    iniciarBD()
     main()
